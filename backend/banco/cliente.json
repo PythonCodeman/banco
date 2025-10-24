@@ -1,0 +1,12 @@
+{
+    "IdPersonaNavigation": {
+        "Nombre": "Marianela Montalvo",
+        "Genero": "F",
+        "Edad": 25,
+        "Identificacion": "1002003004",
+        "Direccion": "Amazonas y NNUU",
+        "Telefono": "0976543210"
+    },
+    "Password": "12345678",
+    "Estado": true
+}

@@ -1,0 +1,6 @@
+@banco_HostAddress = http://localhost:5014
+
+GET {{banco_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

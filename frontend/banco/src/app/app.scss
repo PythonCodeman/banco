@@ -1,0 +1,22 @@
+
+@use '../styles/variables';
+
+
+
+.app-container {
+
+  display: flex;
+
+}
+
+
+
+.content-area {
+
+  margin-left: variables.$content-margin-left;
+
+  padding: 20px;
+
+  flex-grow: 1;
+
+}

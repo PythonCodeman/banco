@@ -1,0 +1,78 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: banco-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/pgdata
+      - ./BaseDatos.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5433:5432"
+    networks:
+      - banco-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # .NET Backend API
+  backend:
+    build: 
+      context: ./backend/banco
+      dockerfile: Dockerfile
+    container_name: banco-backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${BANCO_USER};Password=${BANCO_PASSWORD}"
+    ports:
+      - "5014:5014"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - banco-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5014/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  # Angular Frontend
+  frontend:
+    build:
+      context: ./frontend/banco
+      dockerfile: Dockerfile
+    container_name: banco-frontend
+    environment:
+      API_URL: http://backend:5014
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - banco-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+networks:
+  banco-network:
+    driver: bridge
+    name: banco-network
+
+volumes:
+  postgres_data:
+    driver: local
+    name: banco-postgres-data
